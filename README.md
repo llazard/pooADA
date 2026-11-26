@@ -9,6 +9,7 @@ avec son propre README.
 | [`j05-poo-en-pratique/`](j05-poo-en-pratique/) | J5 : la POO en pratique, les quatre piliers, l'héritage et les interfaces |
 | [`j07-api-sans-framework/`](j07-api-sans-framework/) | J7 : une API à la main, un serveur Java sans framework, et sa route de santé |
 | [`j08-spring-boot/`](j08-spring-boot/) | J8 : la même API, en Spring Boot, et la route de santé avec son filtre |
+| [`j09-hackathon-api/`](j09-hackathon-api/) | J9 : le hackathon, l'API du J8 dont le filtre vide répond 404, et ses tests de route |
 
 ## Organisation des branches
 
@@ -30,6 +31,7 @@ branche, préfixée par sa journée : elle ajoute la fiche et le code fourni, pu
 | `j07-exercice-2-service-filtres` | J7 : le service, les filtres `?name=` et `?role=`. Part de l'exercice 1 |
 | `j08-exercice-1-heros-filtres` | J8 : `GET /heroes` et ses filtres, jusqu'aux deux à la fois, et en option `/roles` et `/heroeswithdetail` |
 | `j08-exercice-2-ajouter-modifier-supprimer` | J8 : `POST`, `PUT` et `DELETE` sur `/heroes`. Part de l'exercice 1 |
+| `j09-hackathon-tests-404` | J9 : `GET /heroes` répond 404 quand aucun héros ne correspond, et `HeroControllerTest`. Part de l'exercice 2 du J8 |
 
 Pour récupérer une correction :
 
