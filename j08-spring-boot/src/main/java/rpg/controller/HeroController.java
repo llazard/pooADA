@@ -24,20 +24,26 @@ public class HeroController {
         this.service = service;
     }
 
-    // GET /heroes, avec des filtres éventuels : ?name=merl, ?role=mage, ou les deux
+    // GET /heroes, avec des filtres éventuels : ?name=merl, ?role=mage, ou les deux.
+    // J9 : si aucun héros ne correspond, 404 et un message.
     @GetMapping("/heroes")
-    public List<Hero> findAll(@RequestParam(required = false) String name,
-                              @RequestParam(required = false) String role) {
+    public ResponseEntity<Object> findAll(@RequestParam(required = false) String name,
+                                          @RequestParam(required = false) String role) {
+        List<Hero> heroes;
         if (name != null && role != null) {
-            return service.findByNameAndRole(name, role);
+            heroes = service.findByNameAndRole(name, role);
+        } else if (name != null) {
+            heroes = service.findByName(name);
+        } else if (role != null) {
+            heroes = service.findByRole(role);
+        } else {
+            heroes = service.findAll();
         }
-        if (name != null) {
-            return service.findByName(name);
+        if (heroes.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Aucun héros ne correspond à votre recherche"));
         }
-        if (role != null) {
-            return service.findByRole(role);
-        }
-        return service.findAll();
+        return ResponseEntity.ok(heroes);
     }
 
     // Exercice 2 : POST /heroes, le héros en JSON dans le corps de la requête.
