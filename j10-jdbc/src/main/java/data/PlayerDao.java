@@ -6,34 +6,97 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
- * Le DAO des joueurs : tout le SQL de la table player est ici, et uniquement ici.
- *
- * Le fonctionnement d'un PreparedStatement est expliqué dans le
- * README de ce dossier.
- */
+// Le DAO des joueurs : tout le SQL de la table player est ici, et uniquement ici.
 public class PlayerDao {
 
-    /**
-     * C'est la requête la plus simple du projet, elle sert de premier test : si elle
-     * répond, c'est que la base tourne et est accessible depuis ce projet.
-     */
+    private static final String COLUMNS =
+            "id, last_name, first_name, position, age, shirt_number, team_id";
+
+    // Exercice 0, ensemble : compter les joueurs
     public int count() throws SQLException {
         String sql = "SELECT count(*) AS nbr_player FROM player";
 
         try (Connection connection = Database.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
+
             resultSet.next();
             return resultSet.getInt("nbr_player");
         }
     }
 
-    /**
-     * Fourni : range la ligne courante du ResultSet dans un Player.
-     * Une colonne, un champ : last_name en SQL, lastName en Java.
-     */
+    // Exercice 0, partie optionnelle 1 : tous les joueurs
+    public List<Player> findAll() throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM player ORDER BY id";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            List<Player> players = new ArrayList<>();
+            while (resultSet.next()) {
+                players.add(readPlayer(resultSet));
+            }
+            return players;
+        }
+    }
+
+    // Exercice 0, partie optionnelle 1 : un joueur par son id, ou null
+    public Player findById(int id) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM player WHERE id = ?";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return readPlayer(resultSet);
+                }
+                return null;
+            }
+        }
+    }
+
+    // Exercice 0, partie optionnelle 1 : les joueurs d'un poste
+    public List<Player> findByPosition(String position) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM player WHERE position = ? ORDER BY id";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, position);
+            return readPlayers(statement);
+        }
+    }
+
+    // Exercice 0, partie optionnelle 1 : les joueurs d'un nom
+    public List<Player> findByName(String lastName) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM player WHERE last_name = ? ORDER BY id";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, lastName);
+            return readPlayers(statement);
+        }
+    }
+
+    // Exécute une requête déjà préparée, et range chaque ligne dans un Player
+    private List<Player> readPlayers(PreparedStatement statement) throws SQLException {
+        try (ResultSet resultSet = statement.executeQuery()) {
+            List<Player> players = new ArrayList<>();
+            while (resultSet.next()) {
+                players.add(readPlayer(resultSet));
+            }
+            return players;
+        }
+    }
+
+    // Fourni dans le projet de départ : une ligne du ResultSet devient un Player
     private Player readPlayer(ResultSet resultSet) throws SQLException {
         return new Player(
                 resultSet.getInt("id"),

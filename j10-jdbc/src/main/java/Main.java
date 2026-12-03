@@ -1,6 +1,8 @@
 import data.PlayerDao;
+import model.Player;
 
 import java.sql.SQLException;
+import java.util.List;
 
 /**
  * Point d'entrée du projet Football.
@@ -17,8 +19,45 @@ public class Main {
 
         try {
             System.out.println(playerDao.count() + " joueurs en base");
+
+            section("Optionnel 1 : tous les joueurs");
+            for (Player player : playerDao.findAll()) {
+                System.out.println(player.describe());
+            }
+
+            section("Optionnel 1 : le joueur 13, puis le joueur 99");
+            printPlayer(playerDao.findById(13));
+            printPlayer(playerDao.findById(99));
+
+            section("Optionnel 1 : les goalkeeper, puis les coach");
+            printPlayers(playerDao.findByPosition("goalkeeper"));
+            printPlayers(playerDao.findByPosition("coach"));
+
+            section("Optionnel 1 : le nom N'Diaye");
+            printPlayers(playerDao.findByName("N'Diaye"));
         } catch (SQLException e) {
             System.out.println("La base n'a pas répondu : " + e.getMessage());
+        }
+    }
+
+    private static void section(String title) {
+        System.out.println();
+        System.out.println("--- " + title + " ---");
+    }
+
+    // findById rend null quand le joueur n'existe pas : null.describe() planterait
+    private static void printPlayer(Player player) {
+        if (player == null) {
+            System.out.println("Aucun joueur ne porte cet id.");
+        } else {
+            System.out.println(player.describe());
+        }
+    }
+
+    private static void printPlayers(List<Player> players) {
+        System.out.println(players.size() + " joueurs");
+        for (Player player : players) {
+            System.out.println(player.describe());
         }
     }
 }
