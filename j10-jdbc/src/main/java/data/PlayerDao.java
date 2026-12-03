@@ -1,6 +1,7 @@
 package data;
 
 import model.Player;
+import model.PlayerWithTeam;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -71,6 +72,79 @@ public class PlayerDao {
 
             statement.setString(1, position);
             return readPlayers(statement);
+        }
+    }
+
+    // Exercice 2, question 0 : les joueurs avec le nom de leur club, la jointure
+    public List<PlayerWithTeam> findAllWithTeam() throws SQLException {
+        String sql = "SELECT p.id, p.last_name, p.first_name, p.position, t.name AS team_name "
+                   + "FROM player p JOIN team t ON p.team_id = t.id "
+                   + "ORDER BY t.name, p.last_name";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            List<PlayerWithTeam> players = new ArrayList<>();
+            while (resultSet.next()) {
+                players.add(readPlayerWithTeam(resultSet));
+            }
+            return players;
+        }
+    }
+
+    // Exercice 2 : l'effectif d'un club, par son nom
+    public List<PlayerWithTeam> findByTeam(String teamName) throws SQLException {
+        String sql = "SELECT p.id, p.last_name, p.first_name, p.position, t.name AS team_name "
+                   + "FROM player p JOIN team t ON p.team_id = t.id "
+                   + "WHERE t.name = ? "
+                   + "ORDER BY p.shirt_number";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, teamName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                List<PlayerWithTeam> players = new ArrayList<>();
+                while (resultSet.next()) {
+                    players.add(readPlayerWithTeam(resultSet));
+                }
+                return players;
+            }
+        }
+    }
+
+    // Exercice 2, partie optionnelle : le nombre de joueurs d'un club
+    public int countByTeam(String teamName) throws SQLException {
+        String sql = "SELECT count(*) AS nbr_player "
+                   + "FROM player p JOIN team t ON p.team_id = t.id WHERE t.name = ?";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, teamName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt("nbr_player");
+            }
+        }
+    }
+
+    // Exercice 2, partie optionnelle : tous les joueurs, avec ou sans club (LEFT JOIN)
+    public List<PlayerWithTeam> findAllWithOptionalTeam() throws SQLException {
+        String sql = "SELECT p.id, p.last_name, p.first_name, p.position, t.name AS team_name "
+                   + "FROM player p LEFT JOIN team t ON p.team_id = t.id "
+                   + "ORDER BY t.name, p.last_name";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            List<PlayerWithTeam> players = new ArrayList<>();
+            while (resultSet.next()) {
+                players.add(readPlayerWithTeam(resultSet));
+            }
+            return players;
         }
     }
 
@@ -226,5 +300,15 @@ public class PlayerDao {
                 resultSet.getInt("age"),
                 resultSet.getInt("shirt_number"),
                 resultSet.getObject("team_id", Integer.class)); // null si pas de club
+    }
+
+    // Une ligne de la jointure devient un PlayerWithTeam
+    private PlayerWithTeam readPlayerWithTeam(ResultSet resultSet) throws SQLException {
+        return new PlayerWithTeam(
+                resultSet.getInt("id"),
+                resultSet.getString("last_name"),
+                resultSet.getString("first_name"),
+                resultSet.getString("position"),
+                resultSet.getString("team_name"));
     }
 }

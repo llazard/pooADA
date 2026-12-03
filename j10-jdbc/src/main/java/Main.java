@@ -1,5 +1,7 @@
 import data.PlayerDao;
-import model.Player;
+import data.TeamDao;
+import model.PlayerWithTeam;
+import model.Team;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.List;
 public class Main {
 
     private static final PlayerDao playerDao = new PlayerDao();
+    private static final TeamDao teamDao = new TeamDao();
 
     public static void main(String[] args) {
         System.out.println("=== Football ===");
@@ -20,44 +23,37 @@ public class Main {
         try {
             System.out.println(playerDao.count() + " joueurs en base");
 
-            section("Question 0 : ajouter Inès Petit à Pinehill Wanderers (club 6)");
-            // id 0 : la joueuse n'est pas encore en base, c'est la base qui lui donnera son id
-            Player newcomer = new Player(0, "Petit", "Inès", "forward", 22, 19, 6);
-            System.out.println("insert : " + playerDao.insert(newcomer));
-            System.out.println(playerDao.count() + " joueurs en base");
-            // Vérification par un GET : la dernière joueuse de findAll, et l'id que la base lui a donné
-            List<Player> players = playerDao.findAll();
-            Player ines = players.get(players.size() - 1);
-            System.out.println("Relue en base : " + ines.describe());
-            int id = ines.getId();
-
-            section("2. Quintero (id 35), sans club, signe à Pinehill Wanderers (club 6)");
-            Player quintero = playerDao.findById(35);
-            System.out.println("Avant : " + quintero.describe());
-            quintero.setTeamId(6);
-            System.out.println("update : " + playerDao.update(quintero));
-            System.out.println("Après, relu en base : " + playerDao.findById(35).describe());
-
-            section("3. Modifier un joueur qui n'existe pas");
-            Player ghost = new Player(9999, "Ghost", "Casper", "forward", 30, 99, null);
-            if (!playerDao.update(ghost)) {
-                System.out.println("Aucun joueur ne porte l'id 9999, la base n'a pas été modifiée.");
+            section("Question 0 : les joueurs avec leur club");
+            List<PlayerWithTeam> withTeam = playerDao.findAllWithTeam();
+            System.out.println(withTeam.size() + " joueurs avec un club");
+            for (PlayerWithTeam player : withTeam) {
+                System.out.println(player.describe());
             }
 
-            section("4. Supprimer Inès Petit, puis le joueur 9999");
-            System.out.println("delete " + id + " : " + playerDao.delete(id));
-            printPlayer(playerDao.findById(id));
-            if (!playerDao.delete(9999)) {
-                System.out.println("Aucun joueur ne porte l'id 9999, rien n'a été supprimé.");
-            }
-            System.out.println(playerDao.count() + " joueurs en base");
+            section("1. L'effectif de Kestrel United, puis d'Ada FC");
+            printPlayersWithTeam(playerDao.findByTeam("Kestrel United"));
+            printPlayersWithTeam(playerDao.findByTeam("Ada FC"));
 
-            section("5. Ajouter un joueur au club 42");
-            try {
-                playerDao.insert(new Player(0, "Martin", "Léa", "defender", 24, 5, 42));
-            } catch (SQLException e) {
-                System.out.println("La base refuse : " + e.getMessage());
+            section("Optionnel 1 : les clubs");
+            printTeams(teamDao.findAll());
+
+            section("Optionnel 2 : le nombre de joueurs de Kestrel United");
+            System.out.println(playerDao.countByTeam("Kestrel United") + " joueurs");
+
+            section("Optionnel 3 : tous les joueurs, avec ou sans club");
+            List<PlayerWithTeam> all = playerDao.findAllWithOptionalTeam();
+            System.out.println(all.size() + " joueurs");
+            for (PlayerWithTeam player : all) {
+                if (player.getTeamName() == null) {
+                    System.out.println(player.describe());
+                }
             }
+
+            section("Optionnel 4 : les clubs sans joueur");
+            printTeams(teamDao.findWithoutPlayers());
+
+            section("Optionnel 5 : les clubs dont l'âge moyen est de 26,5 ans ou plus");
+            printTeams(teamDao.findByAverageAgeAtLeast(26.5));
         } catch (SQLException e) {
             System.out.println("La base n'a pas répondu : " + e.getMessage());
         }
@@ -68,11 +64,16 @@ public class Main {
         System.out.println("--- " + title + " ---");
     }
 
-    // findById rend null quand le joueur n'existe pas : null.describe() planterait
-    private static void printPlayer(Player player) {
-        if (player == null) {
-            System.out.println("Aucun joueur ne porte cet id.");
-        } else {
+    private static void printTeams(List<Team> teams) {
+        System.out.println(teams.size() + " clubs");
+        for (Team team : teams) {
+            System.out.println(team.describe());
+        }
+    }
+
+    private static void printPlayersWithTeam(List<PlayerWithTeam> players) {
+        System.out.println(players.size() + " joueurs");
+        for (PlayerWithTeam player : players) {
             System.out.println(player.describe());
         }
     }
