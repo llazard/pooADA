@@ -34,7 +34,7 @@ branche, préfixée par sa journée : elle ajoute la fiche et le code fourni, pu
 | `j08-exercice-2-ajouter-modifier-supprimer` | J8 : `POST`, `PUT` et `DELETE` sur `/heroes`. Part de l'exercice 1 |
 | `j09-hackathon-tests-404` | J9 : `GET /heroes` répond 404 quand aucun héros ne correspond, et `HeroControllerTest`. Part de l'exercice 2 du J8 |
 | `j10-exercice-0-lire-les-joueurs-optionnel-1` | J10 : la partie optionnelle 1 de l'exercice 0, `findAll`, `findById`, `findByPosition` et `findByName` |
-| `j10-exercice-0-lire-les-joueurs` | J10 : l'exercice 0 avec ses deux parties optionnelles, et cinq autres requêtes |
+| `j10-exercice-0-lire-les-joueurs-optionnel-2` | J10 : l'exercice 0 avec ses deux parties optionnelles, et cinq autres requêtes |
 | `j10-exercice-1-ajouter-modifier-supprimer` | J10 : `insert`, `update` et `delete`, vérifiées par les GET. Part de la partie optionnelle 1 de l'exercice 0 |
 | `j10-exercice-1-ajouter-modifier-supprimer-optionnel` | J10 : la même, sur l'exercice 0 complet |
 | `j10-exercice-2-joindre-les-clubs` | J10 : la jointure, `PlayerWithTeam`, `findAllWithTeam` et `findByTeam`. Part de l'exercice 1 |

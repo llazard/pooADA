@@ -64,7 +64,7 @@ dossier par le code de l'exercice.
 | Branche | Contenu |
 |---|---|
 | `j10-exercice-0-lire-les-joueurs-optionnel-1` | la partie optionnelle 1 de l'exercice 0 : `findAll`, `findById`, `findByPosition` et `findByName` |
-| `j10-exercice-0-lire-les-joueurs` | l'exercice 0 avec ses deux parties optionnelles : la même, puis les cinq requêtes de la partie optionnelle 2 |
+| `j10-exercice-0-lire-les-joueurs-optionnel-2` | l'exercice 0 avec ses deux parties optionnelles : la même, puis les cinq requêtes de la partie optionnelle 2 |
 | `j10-exercice-1-ajouter-modifier-supprimer` | `insert`, `update` et `delete`, exécutées par `executeUpdate()` et vérifiées par les GET. Part de la partie optionnelle 1 de l'exercice 0 |
 | `j10-exercice-1-ajouter-modifier-supprimer-optionnel` | la même, sur l'exercice 0 complet |
 | `j10-exercice-2-joindre-les-clubs` | la jointure : `PlayerWithTeam`, `findAllWithTeam` et `findByTeam`. Part de l'exercice 1 |
