@@ -2,17 +2,33 @@ package data;
 
 import model.Player;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
  * Le DAO des joueurs : tout le SQL de la table player est ici, et uniquement ici.
  *
- * Aucune opération n'est encore écrite : elles sont toutes à vous, à commencer par
- * count(), à la fiche 0. Le fonctionnement d'un PreparedStatement est expliqué dans le
+ * Le fonctionnement d'un PreparedStatement est expliqué dans le
  * README de ce dossier.
  */
 public class PlayerDao {
+
+    /**
+     * C'est la requête la plus simple du projet, elle sert de premier test : si elle
+     * répond, c'est que la base tourne et est accessible depuis ce projet.
+     */
+    public int count() throws SQLException {
+        String sql = "SELECT count(*) AS nbr_player FROM player";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            resultSet.next();
+            return resultSet.getInt("nbr_player");
+        }
+    }
 
     /**
      * Fourni : range la ligne courante du ResultSet dans un Player.

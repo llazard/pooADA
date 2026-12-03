@@ -4,10 +4,11 @@ Spé Dev Ada, J10 : un programme Java qui lit et écrit dans une base PostgreSQL
 framework. Un `main`, des DAO, et des `PreparedStatement`. La base, elle, est fournie :
 des clubs de football et leurs joueurs.
 
-## Le projet de départ
+## L'exercice 0 : compter les joueurs
 
-Ce dossier est le projet de départ de l'exercice 0, le même que `football.zip` : un projet
-Maven, `pom.xml` et `src/`, et une base qui tourne dans Docker.
+Ce dossier est le projet de départ, `football.zip`, avec l'exercice 0 fait ensemble :
+`count()` dans `PlayerDao`, et le `main` qui l'affiche. Un projet Maven, `pom.xml` et
+`src/`, et une base qui tourne dans Docker.
 
 **1. Démarrez la base.** Docker Desktop doit tourner. Dans ce dossier :
 
@@ -23,8 +24,19 @@ La première fois, Docker crée la base et joue `sql/01-football.sql` : 6 clubs,
 un mot de passe.
 
 **3. Ouvrez le projet dans IntelliJ, et lancez `Main`.** Maven télécharge le pilote JDBC au
-premier lancement. Le programme affiche `=== Football ===`, et rien d'autre : la première
-opération, compter les joueurs, s'écrit à la fiche 0.
+premier lancement.
+
+```
+=== Football ===
+40 joueurs en base
+```
+
+Base arrêtée, `docker compose stop` :
+
+```
+=== Football ===
+La base n'a pas répondu : Connection to localhost:5433 refused. …
+```
 
 | Fichier | Ce qu'il fait |
 |---|---|
@@ -32,9 +44,9 @@ opération, compter les joueurs, s'écrit à la fiche 0.
 | `sql/01-football.sql` | crée les tables `team` et `player`, et les remplit |
 | `data/Database.java` | ouvre la connexion à la base. **La seule classe qui le fait** |
 | `data/README.md` | comment fonctionne un `PreparedStatement`, et pourquoi il protège de l'injection SQL |
-| `data/PlayerDao.java` | le DAO des joueurs. Aucune opération, seulement `readPlayer`, qui range une ligne de `player` dans un `Player` |
+| `data/PlayerDao.java` | le DAO des joueurs : `count()`, et `readPlayer`, qui range une ligne de `player` dans un `Player` |
 | `model/Player.java` | un joueur : une ligne de la table `player`, et sa méthode `describe()` |
-| `Main.java` | le point d'entrée. À compléter |
+| `Main.java` | le point d'entrée : appelle `playerDao.count()`, et affiche le message de la base si elle ne répond pas |
 | `pom.xml` | la dépendance du projet : le pilote JDBC PostgreSQL |
 
 **Un DAO** (Data Access Object, objet d'accès aux données) est la classe qui porte tout le
@@ -51,9 +63,9 @@ dossier par le code de l'exercice.
 
 | Branche | Contenu |
 |---|---|
-| `j10-exercice-0-lire-les-joueurs-sans-optionnel` | `count()`, et le `main` qui affiche `40 joueurs en base`, ou le message de la base si elle ne répond pas |
-| `j10-exercice-0-lire-les-joueurs` | la même, avec la partie optionnelle : `findAll`, `findById`, `findByPosition`, `findByName`, puis les cinq requêtes de la partie optionnelle 2 |
-| `j10-exercice-1-ajouter-modifier-supprimer` | `insert`, `update` et `delete`, exécutées par `executeUpdate()` et vérifiées par les GET. Part de l'exercice 0 avec sa partie optionnelle |
+| `j10-exercice-0-lire-les-joueurs-optionnel-1` | la partie optionnelle 1 de l'exercice 0 : `findAll`, `findById`, `findByPosition` et `findByName` |
+| `j10-exercice-0-lire-les-joueurs` | l'exercice 0 avec ses deux parties optionnelles : la même, puis les cinq requêtes de la partie optionnelle 2 |
+| `j10-exercice-1-ajouter-modifier-supprimer` | `insert`, `update` et `delete`, exécutées par `executeUpdate()` et vérifiées par les GET. Part de l'exercice 0 complet |
 | `j10-exercice-2-joindre-les-clubs` | `PlayerWithTeam`, `findAllWithTeam` et `findByTeam` ; en option `Team` et `TeamDao`, `countByTeam`, le `LEFT JOIN`, les clubs sans joueur et l'âge moyen par club. Part de l'exercice 1 |
 
 Avant l'exercice 2, remettez la base à zéro : `docker compose down -v`, puis

@@ -1,3 +1,7 @@
+import data.PlayerDao;
+
+import java.sql.SQLException;
+
 /**
  * Point d'entrée du projet Football.
  *
@@ -6,7 +10,15 @@
  */
 public class Main {
 
+    private static final PlayerDao playerDao = new PlayerDao();
+
     public static void main(String[] args) {
         System.out.println("=== Football ===");
+
+        try {
+            System.out.println(playerDao.count() + " joueurs en base");
+        } catch (SQLException e) {
+            System.out.println("La base n'a pas répondu : " + e.getMessage());
+        }
     }
 }
