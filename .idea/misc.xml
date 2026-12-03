@@ -7,6 +7,9 @@
         <option value="$PROJECT_DIR$/j03-tests-unitaires/pom.xml" />
         <option value="$PROJECT_DIR$/j05-poo-en-pratique/pom.xml" />
         <option value="$PROJECT_DIR$/j07-api-sans-framework/pom.xml" />
+        <option value="$PROJECT_DIR$/j08-spring-boot/pom.xml" />
+        <option value="$PROJECT_DIR$/j09-hackathon-api/pom.xml" />
+        <option value="$PROJECT_DIR$/j10-jdbc/pom.xml" />
       </list>
     </option>
   </component>

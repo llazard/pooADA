@@ -1,0 +1,4 @@
+# À copier en config.properties, à la racine du projet. config.properties n'est pas versionné.
+db.url=jdbc:postgresql://localhost:5433/football
+db.user=football
+db.password=football
