@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -149,6 +150,58 @@ public class PlayerDao {
             statement.setString(2, second);
             statement.setInt(3, limit);
             return readPlayers(statement);
+        }
+    }
+
+    // Exercice 1, question 0 : ajouter un joueur. L'id, c'est la base qui le donne
+    public boolean insert(Player player) throws SQLException {
+        String sql = "INSERT INTO player "
+                   + "(last_name, first_name, position, age, shirt_number, team_id) "
+                   + "VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, player.getLastName());
+            statement.setString(2, player.getFirstName());
+            statement.setString(3, player.getPosition());
+            statement.setInt(4, player.getAge());
+            statement.setInt(5, player.getShirtNumber());
+            statement.setObject(6, player.getTeamId(), Types.INTEGER); // accepte null
+
+            return statement.executeUpdate() == 1; // le nombre de lignes ajoutées
+        }
+    }
+
+    // Exercice 1 : modifier un joueur : false si aucun joueur ne porte cet id
+    public boolean update(Player player) throws SQLException {
+        String sql = "UPDATE player SET last_name = ?, first_name = ?, position = ?, "
+                   + "age = ?, shirt_number = ?, team_id = ? WHERE id = ?";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, player.getLastName());
+            statement.setString(2, player.getFirstName());
+            statement.setString(3, player.getPosition());
+            statement.setInt(4, player.getAge());
+            statement.setInt(5, player.getShirtNumber());
+            statement.setObject(6, player.getTeamId(), Types.INTEGER);
+            statement.setInt(7, player.getId());
+
+            return statement.executeUpdate() == 1; // le nombre de lignes modifiées
+        }
+    }
+
+    // Exercice 1 : supprimer un joueur : false si aucun joueur ne porte cet id
+    public boolean delete(int id) throws SQLException {
+        String sql = "DELETE FROM player WHERE id = ?";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, id);
+            return statement.executeUpdate() == 1;
         }
     }
 
