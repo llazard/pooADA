@@ -35,6 +35,17 @@ public class Main {
 
             section("Optionnel 1 : le nom N'Diaye");
             printPlayers(playerDao.findByName("N'Diaye"));
+
+            section("Optionnel 2 : plus de 30 ans");
+            printPlayers(playerDao.findOlderThan(30));
+            section("Optionnel 2 : le nom commence par M");
+            printPlayers(playerDao.findByLastNameStartingWith("M"));
+            section("Optionnel 2 : les midfielder de plus de 25 ans");
+            printPlayers(playerDao.findByPositionOlderThan("midfielder", 25));
+            section("Optionnel 2 : de 20 à 25 ans");
+            printPlayers(playerDao.findByAgeBetween(20, 25));
+            section("Optionnel 2 : les trois plus âgés, goalkeeper et defender");
+            printPlayers(playerDao.findOldestByPositions("goalkeeper", "defender", 3));
         } catch (SQLException e) {
             System.out.println("La base n'a pas répondu : " + e.getMessage());
         }

@@ -85,6 +85,73 @@ public class PlayerDao {
         }
     }
 
+    // Exercice 0, partie optionnelle 2 : les joueurs de plus de 30 ans
+    public List<Player> findOlderThan(int age) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM player WHERE age > ? ORDER BY id";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, age);
+            return readPlayers(statement);
+        }
+    }
+
+    // Partie optionnelle 2 : les joueurs dont le nom commence par une lettre
+    public List<Player> findByLastNameStartingWith(String letter) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM player WHERE last_name LIKE ? ORDER BY id";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, letter + "%");
+            return readPlayers(statement);
+        }
+    }
+
+    // Partie optionnelle 2 : les joueurs d'un poste, plus âgés qu'un âge donné
+    public List<Player> findByPositionOlderThan(String position, int age) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM player WHERE position = ? AND age > ? ORDER BY id";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, position);
+            statement.setInt(2, age);
+            return readPlayers(statement);
+        }
+    }
+
+    // Partie optionnelle 2 : les joueurs d'une tranche d'âge, du plus jeune au plus âgé, puis par nom
+    public List<Player> findByAgeBetween(int min, int max) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM player WHERE age BETWEEN ? AND ? "
+                   + "ORDER BY age, last_name";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, min);
+            statement.setInt(2, max);
+            return readPlayers(statement);
+        }
+    }
+
+    // Partie optionnelle 2 : les plus âgés parmi deux postes
+    public List<Player> findOldestByPositions(String first, String second, int limit)
+            throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM player WHERE position IN (?, ?) "
+                   + "ORDER BY age DESC LIMIT ?";
+
+        try (Connection connection = Database.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, first);
+            statement.setString(2, second);
+            statement.setInt(3, limit);
+            return readPlayers(statement);
+        }
+    }
+
     // Exécute une requête déjà préparée, et range chaque ligne dans un Player
     private List<Player> readPlayers(PreparedStatement statement) throws SQLException {
         try (ResultSet resultSet = statement.executeQuery()) {
