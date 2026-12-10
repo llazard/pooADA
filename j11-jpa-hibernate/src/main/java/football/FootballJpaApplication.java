@@ -2,12 +2,12 @@ package football;
 
 import football.data.PlayerRepository;
 import football.model.Player;
+import football.model.Team;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.dao.DataIntegrityViolationException;
 
-import java.util.Optional;
+import java.util.List;
 
 /**
  * Point d'entrée du projet Football, en JPA.
@@ -35,42 +35,35 @@ public class FootballJpaApplication implements CommandLineRunner {
         System.out.println("=== Football ===");
         System.out.println(playerRepository.count() + " joueurs en base");
 
-        section("Question 0 : ajouter Inès Petit à Pinehill Wanderers (club 6)");
-        // Pas d'id : la joueuse n'est pas encore en base, c'est la base qui le lui donnera
-        Player newcomer = new Player("Petit", "Inès", "forward", 22, 19, 6);
-        Player saved = playerRepository.save(newcomer);
-        System.out.println("save : " + saved.describe());
-        System.out.println(playerRepository.count() + " joueurs en base");
-        int id = saved.getId();
+        // Le code de l'exercice 1 ne change pas, mais il est retiré d'ici : relancé, il
+        // referait le transfert de Quintero, et la question 4 ne trouverait plus personne
 
-        section("1. Quintero (id 35), sans club, signe à Pinehill Wanderers (club 6)");
-        Player quintero = playerRepository.findById(35).get();
-        System.out.println("Avant : " + quintero.describe());
-        quintero.setTeamId(6);
-        playerRepository.save(quintero);
-        System.out.println("Après, relu en base : " + playerRepository.findById(35).get().describe());
+        section("Question 0, sans jointure : findAll() ne lit que la table player");
+        printPlayers(playerRepository.findAll());
 
-        section("2. Modifier un joueur qui n'existe pas");
-        Optional<Player> ghost = playerRepository.findById(9999);
-        if (ghost.isEmpty()) {
-            System.out.println("Aucun joueur ne porte l'id 9999, la base n'a pas été modifiée.");
+        section("Question 0, avec jointure : chaque joueur avec le nom de son club");
+        for (Player player : playerRepository.findAllWithTeamBy()) {
+            Team team = player.getTeam(); // null : un joueur peut n'avoir aucun club
+            String teamName = team == null ? "sans club" : team.getName();
+            System.out.println(player.getFirstName() + " " + player.getLastName() + ", " + teamName);
         }
 
-        section("3. Supprimer Inès Petit, puis le joueur 9999");
-        playerRepository.deleteById(id);
-        printPlayer(playerRepository.findById(id));
-        if (!playerRepository.existsById(9999)) {
-            System.out.println("Aucun joueur ne porte l'id 9999, rien n'a été supprimé.");
-        }
-        playerRepository.deleteById(9999); // ni erreur, ni message : rien ne se passe
-        System.out.println(playerRepository.count() + " joueurs en base");
+        section("1. L'effectif de Kestrel United, puis d'Ada FC");
+        printPlayersWithTeam(playerRepository.findByTeamNameOrderByShirtNumber("Kestrel United"));
+        printPlayersWithTeam(playerRepository.findByTeamNameOrderByShirtNumber("Ada FC"));
 
-        section("4. Ajouter un joueur au club 42");
-        try {
-            playerRepository.save(new Player("Martin", "Léa", "defender", 24, 5, 42));
-        } catch (DataIntegrityViolationException e) {
-            System.out.println("La base refuse : " + e.getMostSpecificCause().getMessage());
-        }
+        section("2. Le nombre de joueurs de Kestrel United");
+        System.out.println(playerRepository.countByTeamName("Kestrel United") + " joueurs");
+
+        section("3. Les defender, puis les goalkeeper, de Kestrel United");
+        printPlayersWithTeam(playerRepository.findByTeamNameAndPosition("Kestrel United", "defender"));
+        printPlayersWithTeam(playerRepository.findByTeamNameAndPosition("Kestrel United", "goalkeeper"));
+
+        section("4. Les joueurs sans club");
+        printPlayersWithTeam(playerRepository.findByTeamIsNull());
+
+        section("5. Les joueurs des clubs fondés avant 1920");
+        printPlayersWithTeam(playerRepository.findByTeamFoundedYearLessThanOrderByTeamNameAscLastNameAsc(1920));
     }
 
     private static void section(String title) {
@@ -78,12 +71,20 @@ public class FootballJpaApplication implements CommandLineRunner {
         System.out.println("--- " + title + " ---");
     }
 
-    // findById rend un Optional : vide quand aucun joueur ne porte cet id
-    private static void printPlayer(Optional<Player> player) {
-        if (player.isPresent()) {
-            System.out.println(player.get().describe());
-        } else {
-            System.out.println("Aucun joueur ne porte cet id.");
+    private static void printPlayers(List<Player> players) {
+        System.out.println(players.size() + " joueurs");
+        for (Player player : players) {
+            System.out.println(player.describe());
+        }
+    }
+
+    // Le joueur, puis le nom de son club : à appeler sur des joueurs lus avec leur club
+    private static void printPlayersWithTeam(List<Player> players) {
+        System.out.println(players.size() + " joueurs");
+        for (Player player : players) {
+            Team team = player.getTeam();
+            String teamName = team == null ? "sans club" : team.getName();
+            System.out.println(player.describe() + ", " + teamName);
         }
     }
 }
