@@ -64,7 +64,7 @@ public class FootballJpaApplication implements CommandLineRunner {
                 List.of("goalkeeper", "defender")));
         section("Optionnel 2 : le concours, le nom le plus long");
         printPlayers(playerRepository.findDistinctTop3ByFirstNameStartingWithIgnoreCaseAndLastNameContainingIgnoreCaseAndPositionInAndAgeBetweenAndShirtNumberGreaterThanEqualAndShirtNumberLessThanAndTeamIdIsNotNullAndTeamIdNotInOrderByAgeDescShirtNumberAscLastNameAscFirstNameAsc(
-                "c", "o", List.of("defender", "midfielder"), 20, 30, 4, 10, List.of(5)));
+                "e", "e", List.of("defender", "midfielder", "forward"), 18, 35, 1, 12, List.of(5)));
     }
 
     private static void section(String title) {
