@@ -3,6 +3,7 @@ package football.data;
 import football.model.Player;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
@@ -33,4 +34,20 @@ public interface PlayerRepository extends JpaRepository<Player, Integer> {
     // 5. Les joueurs des clubs fondés avant une année, par club, puis par nom
     @EntityGraph(attributePaths = "team")
     List<Player> findByTeamFoundedYearLessThanOrderByTeamNameAscLastNameAsc(int year);
+
+    // Partie optionnelle : il n'existe pas de mot clé Avg, on écrit la requête en JPQL
+    @Query("SELECT avg(p.age) FROM Player p")
+    Double findAverageAge();
+
+    // Partie optionnelle : l'âge moyen d'un poste ; ?1, le premier paramètre de la méthode
+    @Query("SELECT avg(p.age) FROM Player p WHERE p.position = ?1")
+    Double findAverageAgeByPosition(String position);
+
+    // Partie optionnelle : l'âge du joueur le plus âgé
+    @Query("SELECT max(p.age) FROM Player p")
+    Integer findMaxAge();
+
+    // Partie optionnelle : les postes, sans doublon ; la méthode rend des String, pas des joueurs
+    @Query("SELECT DISTINCT p.position FROM Player p ORDER BY p.position")
+    List<String> findDistinctPositions();
 }

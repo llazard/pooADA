@@ -64,6 +64,19 @@ public class FootballJpaApplication implements CommandLineRunner {
 
         section("5. Les joueurs des clubs fondés avant 1920");
         printPlayersWithTeam(playerRepository.findByTeamFoundedYearLessThanOrderByTeamNameAscLastNameAsc(1920));
+
+        section("Optionnel 1 : l'âge moyen des joueurs");
+        System.out.println(playerRepository.findAverageAge() + " ans");
+
+        section("Optionnel 2 : l'âge moyen des goalkeeper");
+        System.out.println(playerRepository.findAverageAgeByPosition("goalkeeper") + " ans");
+
+        section("Optionnel 3 : l'âge du joueur le plus âgé");
+        System.out.println(playerRepository.findMaxAge() + " ans");
+
+        section("Optionnel 4 : les postes, sans doublon");
+        List<String> positions = playerRepository.findDistinctPositions();
+        System.out.println(positions.size() + " postes : " + String.join(", ", positions));
     }
 
     private static void section(String title) {
