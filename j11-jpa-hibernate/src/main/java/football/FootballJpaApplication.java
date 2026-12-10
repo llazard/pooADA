@@ -50,6 +50,21 @@ public class FootballJpaApplication implements CommandLineRunner {
 
         section("Optionnel 1 : le nom N'Diaye");
         printPlayers(playerRepository.findByLastName("N'Diaye"));
+
+        section("Optionnel 2 : plus de 30 ans");
+        printPlayers(playerRepository.findByAgeGreaterThan(30));
+        section("Optionnel 2 : le nom commence par M");
+        printPlayers(playerRepository.findByLastNameStartingWith("M"));
+        section("Optionnel 2 : les midfielder de plus de 25 ans");
+        printPlayers(playerRepository.findByPositionAndAgeGreaterThan("midfielder", 25));
+        section("Optionnel 2 : de 20 à 25 ans");
+        printPlayers(playerRepository.findByAgeBetweenOrderByAgeAscLastNameAsc(20, 25));
+        section("Optionnel 2 : les trois plus âgés, goalkeeper et defender");
+        printPlayers(playerRepository.findTop3ByPositionInOrderByAgeDesc(
+                List.of("goalkeeper", "defender")));
+        section("Optionnel 2 : le concours, le nom le plus long");
+        printPlayers(playerRepository.findDistinctTop3ByFirstNameStartingWithIgnoreCaseAndLastNameContainingIgnoreCaseAndPositionInAndAgeBetweenAndShirtNumberGreaterThanEqualAndShirtNumberLessThanAndTeamIdIsNotNullAndTeamIdNotInOrderByAgeDescShirtNumberAscLastNameAscFirstNameAsc(
+                "c", "o", List.of("defender", "midfielder"), 20, 30, 4, 10, List.of(5)));
     }
 
     private static void section(String title) {
