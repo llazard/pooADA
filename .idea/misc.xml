@@ -10,6 +10,7 @@
         <option value="$PROJECT_DIR$/j08-spring-boot/pom.xml" />
         <option value="$PROJECT_DIR$/j09-hackathon-api/pom.xml" />
         <option value="$PROJECT_DIR$/j10-jdbc/pom.xml" />
+        <option value="$PROJECT_DIR$/j11-jpa-hibernate/pom.xml" />
       </list>
     </option>
   </component>
